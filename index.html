@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Websocket Server Demo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <input type="text" placeholder="Enter your message " id="message-input">
+    <button id="message-send">Send</button>
+    <ul id="message-container"></ul>
+</body>
+<script>
+    const messageInput=document.getElementById('message-input');
+    const messageButton=document.getElementById('message-send');
+    const messageContainer=document.getElementById('message-container'); 
+    // to access the current port
+    const {port}=window.location;
+    // to establish connection with server side 
+    const connection=new WebSocket(`ws://localhost:${port}`);
+    
+    connection.onopen=()=>{
+        connection.onmessage=(message)=>{
+            console.log("Message Recived",message);
+            const rawData=message.data;
+            const parseData=JSON.parse(rawData);
+            const text=parseData.message;
+            const li=document.createElement("li");
+            li.innerText=text;
+            messageContainer.appendChild(li)
+        }
+
+        messageButton.addEventListener('click',(ev)=>{
+            const value=messageInput.value;
+            // Any message is end to backned 
+            connection.send(JSON.stringify({message:value}))
+            // Empty input field
+            messageInput.value = '';
+        })
+    }
+// We cannot send a JavaScript object directly as a WebSocket text message. We use JSON.stringify() to convert the object into a JSON string containing structured information that can be sent. When the receiver gets that JSON string, we use JSON.parse() to convert it back into a JavaScript object so we can access its properties.
+</script>
+</html>
